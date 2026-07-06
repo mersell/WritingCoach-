@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESOGÜ Writing Coach — AI Destekli Proficiency Antrenörü</title>
+  <meta name="description" content="ESOGÜ SFL standartlarında İngilizce Proficiency Writing sınavına hazırlık platformu. Yapay zeka destekli metin analizi ve 8 modüllü puanlama sistemi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════ HEADER ═══════════════════════ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">✍️</span>
+        <div class="logo-text">
+          <span class="logo-main">Writing Coach</span>
+          <span class="logo-sub">ESOGÜ SFL · AI Destekli</span>
+        </div>
+      </div>
+      <button class="btn-settings" id="btnOpenSettings" title="API Ayarları">
+        ⚙️ API Ayarları
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════ MAIN ═══════════════════════ -->
+  <main>
+
+    <!-- ─── EKRAN 1: YAZI EKRANI ──────────────────────────── -->
+    <section id="screenWrite" class="screen active">
+      <div class="container">
+
+        <!-- Konu Kartı -->
+        <div class="card topic-card">
+
+          <!-- Mod Tabları -->
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="tabRandom" data-mode="random">🎲 Rastgele Konu</button>
+            <button class="mode-tab" id="tabCustom" data-mode="custom">✏️ Kendi Konumu Yaz</button>
+          </div>
+
+          <!-- Rastgele Mod -->
+          <div id="panelRandom" class="mode-panel">
+            <div class="card-label">📋 ESSAY KONUSU</div>
+            <p id="topicText" class="topic-text">Konu üretmek için aşağıdaki butona basın.</p>
+            <div class="topic-meta" id="topicMeta" style="display:none">
+              <span class="topic-badge" id="topicBadge">Opinion</span>
+              <span class="topic-format" id="topicFormat">Single Paragraph</span>
+            </div>
+            <button class="btn btn-primary btn-full" id="btnGenTopic">
+              🎲 Yeni Konu Üret
+            </button>
+          </div>
+
+          <!-- Serbest Mod -->
+          <div id="panelCustom" class="mode-panel hidden">
+            <div class="card-label">✏️ KONU BELİRLE</div>
+
+            <!-- Essay Türü Seçimi -->
+            <label class="form-label" style="margin-bottom:6px">Essay Türü</label>
+            <div class="essay-type-grid" id="essayTypeGrid">
+              <button class="essay-type-btn active" data-type="Opinion">💭 Opinion</button>
+              <button class="essay-type-btn" data-type="Advantage / Disadvantage">⚖️ Adv/Disadv</button>
+              <button class="essay-type-btn" data-type="Compare / Contrast">🔄 Compare</button>
+              <button class="essay-type-btn" data-type="Cause / Effect">⚡ Cause/Effect</button>
+              <button class="essay-type-btn" data-type="Problem / Solution">🔧 Problem/Sol</button>
+            </div>
+
+            <!-- Konu Girişi -->
+            <label class="form-label" style="margin-top:14px;margin-bottom:6px">Konu / Prompt</label>
+            <textarea
+              id="customTopicInput"
+              class="textarea custom-topic-textarea"
+              placeholder="Konunuzu buraya yazın...&#10;&#10;Örn: Discuss the advantages and disadvantages of electric vehicles."
+              rows="3"
+            ></textarea>
+            <p class="form-hint" style="margin-top:6px">İpucu: Konuyu İngilizce yazmak daha doğru analiz sağlar.</p>
+          </div>
+
+        </div>
+
+        <!-- Timer Kartı -->
+        <div class="card timer-card">
+          <div class="timer-display" id="timerDisplay">45:00</div>
+          <div class="timer-label">dakika · saniye</div>
+          <div class="timer-controls">
+            <button class="btn btn-success" id="btnStartTimer">▶ Başlat</button>
+            <button class="btn btn-muted" id="btnResetTimer">↺ Sıfırla</button>
+          </div>
+          <div class="timer-progress-bar">
+            <div class="timer-progress-fill" id="timerFill" style="width:100%"></div>
+          </div>
+        </div>
+
+        <!-- Yazı Alanı -->
+        <div class="card write-card">
+          <div class="card-label">📝 YAZINIZI BURAYA GİRİN</div>
+          <textarea
+            id="userText"
+            class="textarea"
+            placeholder="Yazınızı buraya girin... (150–250 kelime)&#10;&#10;İpucu: Topic sentence ile başlayın, supporting details ekleyin, concluding sentence ile bitirin."
+            spellcheck="false"
+          ></textarea>
+          <div class="write-footer">
+            <div class="word-count-wrapper">
+              <span class="word-count-label">Kelime:</span>
+              <span id="wordCountLive" class="word-count-num neutral">0</span>
+              <span class="word-count-range">/ 150–250</span>
+            </div>
+            <div class="word-count-bar-wrap">
+              <div class="word-count-bar" id="wordCountBar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analiz Butonu -->
+        <button class="btn btn-analyze" id="btnAnalyze">
+          <span id="btnAnalyzeText">🔍 Metni Analiz Et</span>
+          <span id="btnAnalyzeSpinner" class="spinner hidden"></span>
+        </button>
+
+        <p class="hint-text" id="hintApiKey" style="display:none">
+          ⚠️ Devam etmek için önce <strong>API Ayarları</strong>'ndan OpenAI API anahtarınızı girin.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- ─── EKRAN 2: ANALİZ SONUÇLARI ─────────────────────── -->
+    <section id="screenResult" class="screen">
+      <div class="container">
+
+        <div class="result-header">
+          <button class="btn-back" id="btnBack">← Geri Dön</button>
+          <h1 class="result-title">Analiz Sonuçları</h1>
+          <p class="result-topic-label" id="resultTopicLabel"></p>
+        </div>
+
+        <!-- Puan Kartı (büyük) -->
+        <div class="score-hero" id="scoreHero">
+          <div class="score-circle" id="scoreCircle">
+            <span class="score-num" id="scoreNum">--</span>
+            <span class="score-denom">/20</span>
+          </div>
+          <div class="score-info">
+            <div class="score-grade" id="scoreGrade">—</div>
+            <div class="score-bar-wrap">
+              <div class="score-bar-fill" id="scoreBarFill" style="width:0%"></div>
+            </div>
+            <div class="score-breakdown" id="scoreBreakdown"></div>
+          </div>
+        </div>
+
+        <!-- 8 Modül Kartları -->
+        <div class="results-grid" id="resultsGrid"></div>
+
+        <!-- İyileştirilmiş Metin -->
+        <div class="card improved-card" id="improvedCard" style="display:none">
+          <div class="card-label" style="color:#00b894">✨ İYİLEŞTİRİLMİŞ METİN</div>
+          <p id="improvedText" class="improved-text"></p>
+          <button class="btn btn-outline" id="btnCopyImproved">📋 Kopyala</button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════ SETTINGS MODAL ════════════════════ -->
+  <div class="modal-overlay hidden" id="modalSettings">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ API Ayarları</h2>
+        <button class="modal-close" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Sağlayıcı Seçimi -->
+        <label class="form-label">API Sağlayıcı</label>
+        <div class="provider-tabs">
+          <button class="provider-tab active" id="tabGemini" data-provider="gemini">
+            <span class="provider-icon">✦</span> Google Gemini
+            <span class="provider-badge free">ÜCRETSİZ</span>
+          </button>
+          <button class="provider-tab" id="tabGroq" data-provider="groq">
+            <span class="provider-icon">⚡</span> Groq
+            <span class="provider-badge free">ÜCRETSİZ</span>
+          </button>
+          <button class="provider-tab" id="tabOpenAI" data-provider="openai">
+            <span class="provider-icon">◈</span> OpenAI
+            <span class="provider-badge paid">ÜCRETLİ</span>
+          </button>
+        </div>
+
+        <!-- Gemini Paneli -->
+        <div id="panelGemini" class="provider-panel">
+          <label class="form-label">Google Gemini API Anahtarı</label>
+          <input
+            type="password"
+            id="inputApiKeyGemini"
+            class="form-input"
+            placeholder="AIza..."
+            autocomplete="off"
+          />
+          <p class="form-hint">
+            Tamamen ücretsiz · Kart gerekmez · Günde 1.500 istek
+            <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio'dan al →</a>
+          </p>
+          <label class="form-label" style="margin-top:14px">Model</label>
+          <select id="selectModelGemini" class="form-input">
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Önerilen · Ücretsiz)</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Ücretsiz · Hızlı)</option>
+            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Güçlü · Sınırlı)</option>
+            <option value="gemini-1.5-flash">Gemini 1.5 Flash (Eski · Stabil)</option>
+          </select>
+        </div>
+
+        <!-- Groq Paneli -->
+        <div id="panelGroq" class="provider-panel hidden">
+          <label class="form-label">Groq API Anahtarı</label>
+          <input
+            type="password"
+            id="inputApiKeyGroq"
+            class="form-input"
+            placeholder="gsk_..."
+            autocomplete="off"
+          />
+          <p class="form-hint">
+            Tamamen ücretsiz · Kart gerekmez · Günde 14.400 istek · Süper hızlı
+            <a href="https://console.groq.com/keys" target="_blank">console.groq.com'dan al →</a>
+          </p>
+          <label class="form-label" style="margin-top:14px">Model</label>
+          <select id="selectModelGroq" class="form-input">
+            <option value="llama-3.3-70b-versatile">Llama 3.3 70B (Önerilen · En iyi)</option>
+            <option value="llama-3.1-8b-instant">Llama 3.1 8B (Hızlı · Hafif)</option>
+            <option value="mixtral-8x7b-32768">Mixtral 8x7B (Uzun metin)</option>
+          </select>
+        </div>
+
+        <!-- OpenAI Paneli -->
+        <div id="panelOpenAI" class="provider-panel hidden">
+          <label class="form-label">OpenAI API Anahtarı</label>
+          <input
+            type="password"
+            id="inputApiKeyOpenAI"
+            class="form-input"
+            placeholder="sk-..."
+            autocomplete="off"
+          />
+          <p class="form-hint">
+            Ücretli · Analiz başına ~$0.001
+            <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI'dan al →</a>
+          </p>
+          <label class="form-label" style="margin-top:14px">Model</label>
+          <select id="selectModelOpenAI" class="form-input">
+            <option value="gpt-4o-mini">GPT-4o Mini (Ucuz &amp; Hızlı)</option>
+            <option value="gpt-4o">GPT-4o (En iyi)</option>
+          </select>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="btnSaveSettings">💾 Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
